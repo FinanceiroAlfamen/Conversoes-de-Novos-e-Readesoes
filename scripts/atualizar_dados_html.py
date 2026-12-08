@@ -25,4 +25,15 @@ def main():
             continue
         original = path.read_bytes().decode('utf8')
         assert len(pattern.findall(original)) == 1, f'Base ausente ou duplicada: {name}'
-        updated = pattern.sub(lambd
+        updated = pattern.sub(lambda m: m[1] + payload + m[3], original)
+        assert pattern.sub('', updated) == pattern.sub('', original), 'Layout alterado'
+        assert json.loads(pattern.search(updated)[2]) == data
+        pending.append((path, updated))
+    assert pending, 'Nenhum relatório encontrado'
+    for path, updated in pending:
+        path.write_bytes(updated.encode('utf8'))
+        print(f'Atualizado: {path.name}')
+    (ROOT / 'dados/bases.json').write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
+
+if __name__ == '__main__':
+    main()
